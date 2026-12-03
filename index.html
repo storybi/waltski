@@ -5361,7 +5361,7 @@ html.cam-hi #snow .rwx{margin-bottom:16px!important; border-bottom:1px solid var
 /* Snow stake readings (Mark, Nov 15, 2026): Claude reads each resort's snow stake (snow stick) picture on every daily run and writes
    whole inches here, with the time it read it. The resort card's New 24h uses a reading when it is under 24 hours old;
    otherwise it falls back to the new snow the resort reports (OnTheSnow, in SKI). Keys match window.IKON. */
-var STAKE_READ = {"sb":{"n":0,"at":"2026-12-03T13:40:33-07:00","cam":"24 Hour Total stake"}};
+var STAKE_READ = {"sb":{"n":0,"at":"2026-12-03T16:40:31-07:00","cam":"24 Hour Total stake"}};
 /* Hourly snow stake log (Mark, Nov 20, 2026): every stake-cam reading, [time read (ISO, Mountain offset), inches], newest last, last 48 hours.
    The stake reader tasks append to it; the 48-hour outlook draws it as the stake row. Keep the variable name and one-line form. */
 var STAKE_LOG = {"sb":[["2026-12-02T03:10:47-07:00",0],["2026-12-02T06:10:44-07:00",0],["2026-12-03T00:11:20-07:00",0],["2026-12-03T07:40:29-07:00",0],["2026-12-03T10:40:29-07:00",0]]};
