@@ -3898,6 +3898,8 @@ window.SK_PFILL = true;   /* portrait photo fills the header from the top (Mark,
       setP(el, "top", Math.round(oy) + "px");
       setP(el, "width", Math.round(Wd) + "px");
       setP(el, "height", Math.round(Hd) + "px");
+      /* the strip a raised picture uncovers is filled by the same picture behind it, so no dark band shows (Jan 1, 2027) */
+      var fb = 'url("' + urlOf(el) + '")'; if(oy + Hd < Hb - 1 && el.classList.contains("on") && ban.getAttribute("data-fill") !== fb){ ban.setAttribute("data-fill", fb); ban.style.backgroundImage = fb; ban.style.backgroundPosition = "center bottom"; }
     } else {
       var u = urlOf(el);
       /* raised picture: the strip it leaves at the bottom (behind the bar / card) gets a normal-size copy of the same picture */
