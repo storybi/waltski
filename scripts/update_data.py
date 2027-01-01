@@ -894,7 +894,8 @@ def main():
     before = s
     now_mt = dt.datetime.now(MT)
     log("waltski data refresh", now_mt.strftime("%Y-%m-%d %H:%M MT"))
-    for fn in (do_ticker, do_markets, do_spacex, do_weather, do_seahawks, do_ducks, do_travis, do_sermon, do_cams, do_ski_resorts, do_wsj_videos, do_holdings, do_ant, do_ots_cams, do_cam_quality, do_composite, do_stake_log):
+    # Ski weather only since Jan 1, 2027 (Mark): stocks, scores, news videos and the sermon are off the page, so their jobs no longer run.
+    for fn in (do_weather, do_travis, do_cams, do_ski_resorts, do_ots_cams, do_cam_quality, do_composite, do_stake_log):
         try:
             s = fn(s, now_mt)
         except Exception as e:  # noqa: BLE001

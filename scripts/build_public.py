@@ -408,7 +408,8 @@ if os.path.exists(out):
     _prev = _sermon.current(open(out, encoding="utf-8").read())
 if not _prev or _prev.get("date", "") < _sermon.DEFAULT["date"]:
     _prev = _sermon.DEFAULT
-page = _sermon.inject(page, _prev)
+if 'id="daily-word"' in page:   # Morning Devotion left the site on Jan 1, 2027 (Mark)
+    page = _sermon.inject(page, _prev)
 
 open(out, "w", encoding="utf-8").write(page)
 print("build_public: wrote", out, len(page), "bytes")
