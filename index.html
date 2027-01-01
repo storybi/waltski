@@ -1147,7 +1147,6 @@ html.banner-lock .wt-lock-name{opacity:1; visibility:visible;}
     <input type="text" id="sub-hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="sug-hp">
     <span class="sug-msg" id="sub-msg" role="status" aria-live="polite"></span>
   </form>
-  <div class="wxbar" id="wxbar" role="group" aria-label="Current weather"></div>
   <div class="wt-ticker ski-ticker" id="ski-ticker" role="region" aria-label="Ski resort conditions">
     <span class="tk-lbl" id="ski-asof">Resorts</span>
     <div class="tk-view"><div class="tk-track" id="ski-track"></div></div>
@@ -1298,12 +1297,6 @@ html.banner-lock .wt-lock-name{opacity:1; visibility:visible;}
     <div class="wx-grid" id="wx-home"></div>
   </section>
 
-  <!-- ================= MORE WEATHER (other cities) ================= -->
-  <section id="weather-more">
-    <div class="section-head"><h2>Weather Elsewhere</h2><div class="line"></div><button type="button" class="wm-toggle" id="wm-toggle" aria-expanded="false" aria-controls="wx">Show forecasts</button></div>
-    <div class="wm-peek" id="wm-peek"></div>
-    <div class="wx-grid" id="wx"></div>
-  </section>
 
 
   <!-- ================= WEATHER MODELS ================= -->
@@ -1370,11 +1363,7 @@ html.banner-lock .wt-lock-name{opacity:1; visibility:visible;}
   };
   window.WX_ICON = ICON;   /* shared with the resort weather card (Mark, Oct 29, 2026) */
   var WX = [
-    {"city":"Morgan, Utah","home":true,"lat":41.0361,"lon":-111.6769,"abbr":"Mor","mid":47,"where":"Morgan County · Wasatch Back","now":"43°","cond":"Mostly clear","note":"New Year's Day: mostly cloudy, high 47°. Tonight: mostly cloudy then slight chance rain and snow, low 33°. Saturday: rain and snow, high 44°, 95% chance of precipitation.","days":[["Fri","cloud",47,33,"21%"],["Sat","snow",44,19,"100%"],["Sun","snow",36,21,"92%"],["Mon","snow",37,19,"56%"],["Tue","snow",42,28,"31%"],["Wed","snow",47,31,"40%"],["Thu","snow",46,28,"81%"]]},
-    {"city":"Eugene, Oregon","lat":44.0521,"lon":-123.0868,"abbr":"Eug","mid":45,"where":"Willamette Valley","now":"46°","cond":"Clear","note":"New Year's Day: mostly cloudy, high 45°. Tonight: areas of frost, low 31°. Saturday: widespread frost then mostly sunny, high 48°.","days":[["Fri","cloud",45,31,""],["Sat","partly",48,37,"100%"],["Sun","rain",47,37,"92%"],["Mon","rain",51,44,"90%"],["Tue","storm",55,48,"98%"],["Wed","rain",56,46,"95%"],["Thu","rain",54,44,"96%"]]},
-    {"city":"Redmond, Washington","lat":47.674,"lon":-122.121,"abbr":"Red","mid":47,"where":"King County · Eastside","now":"46°","cond":"Mostly cloudy","note":"New Year's Day: mostly cloudy, high 47°. Tonight: mostly cloudy, low 34°. Saturday: patchy fog then mostly sunny, high 44°.","days":[["Fri","cloud",47,34,""],["Sat","fog",44,36,"87%"],["Sun","rain",44,35,"87%"],["Mon","rain",45,40,"94%"],["Tue","rain",51,46,"100%"],["Wed","rain",54,45,"91%"],["Thu","rain",53,44,"95%"]]},
-    {"city":"Honolulu, Hawaii","lat":21.3069,"lon":-157.8583,"abbr":"Hon","mid":79,"where":"Oʻahu · Honolulu metro","now":"79°","cond":"Sunny","note":"New Year's Day: sunny, high 79°. Tonight: partly cloudy, low 70°. Saturday: sunny, high 79°.","days":[["Fri","sun",79,70,""],["Sat","sun",79,70,""],["Sun","sun",80,68,""],["Mon","sun",80,67,""],["Tue","sun",81,68,""],["Wed","sun",81,68,""],["Thu","sun",81,69,"21%"]]},
-    {"city":"Lakeland, Florida","lat":28.0395,"lon":-81.9498,"abbr":"Lak","mid":68,"where":"Polk County · Central Florida","now":"68°","cond":"Clear","note":"New Year's Day: sunny, high 68°. Tonight: mostly clear then patchy fog, low 42°. Saturday: patchy fog then sunny, high 67°.","days":[["Fri","sun",68,42,""],["Sat","fog",67,44,""],["Sun","sun",72,52,""],["Mon","partly",71,55,""],["Tue","partly",73,59,""],["Wed","partly",74,59,""],["Thu","partly",72,54,""]]}
+    {"city":"Morgan, Utah","home":true,"lat":41.0361,"lon":-111.6769,"abbr":"Mor","mid":47,"where":"Morgan County · Wasatch Back","now":"43°","cond":"Mostly clear","note":"New Year's Day: mostly cloudy, high 47°. Tonight: mostly cloudy then slight chance rain and snow, low 33°. Saturday: rain and snow, high 44°, 95% chance of precipitation.","days":[["Fri","cloud",47,33,"21%"],["Sat","snow",44,19,"100%"],["Sun","snow",36,21,"92%"],["Mon","snow",37,19,"56%"],["Tue","snow",42,28,"31%"],["Wed","snow",47,31,"40%"],["Thu","snow",46,28,"81%"]]}
   ];
   // Weather badge from today's condition. Morgan (home): sun, partly sunny and snow are always favorable.
   var WXRATE = {
@@ -1394,82 +1383,8 @@ html.banner-lock .wt-lock-name{opacity:1; visibility:visible;}
       '<div class="wx-note">'+esc(c.note)+'</div><div class="wx-days">'+days+'</div>'+
       '</div>';
   }
-  var wxHome=document.getElementById('wx-home'), wxRest=document.getElementById('wx');
-  if(wxHome){ wxHome.innerHTML = WX.filter(function(c){return c.home;}).map(wxCard).join('');
-    wxRest.innerHTML = WX.filter(function(c){return !c.home;}).map(wxCard).join(''); }
-  else { wxRest.innerHTML = WX.map(wxCard).join(''); }
 
-  // Mini weather bar (top of page): CURRENT temp + current-condition icon per city (Mark, Oct 26, 2026 — was midday forecast).
-  // Each city links to its live NWS current-conditions page. Starts from the run's "now"/"cond", then pulls the latest
-  // station observation from api.weather.gov in the browser (silently keeps the run's values if that fetch is blocked).
-  (function(){
-    var bar = document.getElementById('wxbar'); if(!bar) return;
-    function condIcon(t, night){
-      t = (t||'').toLowerCase();
-      if(/thunder|t-storm|storm/.test(t)) return 'storm';
-      if(/snow|sleet|flurr|ice|wintry/.test(t)) return 'snow';
-      if(/rain|shower|drizzle/.test(t)) return 'rain';
-      if(/fog|haze|smoke|mist/.test(t)) return 'fog';
-      if(/overcast|cloudy/.test(t) && !/partly|mostly sunny|mostly clear/.test(t)) return 'cloud';
-      if(/partly|mostly sunny|mostly clear|few clouds|scattered/.test(t)) return 'partly';
-      return night ? 'partly' : 'sun';
-    }
-    function link(c){ return 'https://forecast.weather.gov/MapClick.php?lat=' + c.lat + '&lon=' + c.lon; }
-    function cell(c, temp, cond){
-      return '<a class="wb" href="' + link(c) + '" target="_blank" rel="noopener" title="' + esc(c.city + ' · now: ' + (cond||'') + ' — National Weather Service') + '">' +
-        '<b>' + esc(c.abbr) + '</b>' + (ICON[condIcon(cond)] || ICON.partly) + '<span>' + (temp==null ? '—' : temp + '°') + '</span>' +
-        (c.days && c.days[0] && c.days[0][2] != null ? '<i class="wb-hl" title="Today\u2019s low / high">' + (c.days[0][3] != null ? c.days[0][3] + '\u00b0/' : '') + c.days[0][2] + '\u00b0</i>' : '') + '</a>';
-    }
-    var state = WX.map(function(c){ var n = parseInt(c.now,10); return {t: isNaN(n) ? null : n, cond: c.cond || ''}; });
-    /* Evenly spaced, one row. Today's low/high show only when they fit on that one row (Mark, Oct 26, 2026). */
-    function fit(){ bar.classList.remove('no-hl'); if(bar.scrollWidth > bar.clientWidth + 1) bar.classList.add('no-hl'); }
-    function draw(){ bar.innerHTML = WX.map(function(c,i){ return cell(c, state[i].t, state[i].cond); }).join(''); fit(); }
-    window.addEventListener('resize', fit); if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    draw();
-    // Inside claude.ai the page can't reach other sites, so the latest observations come through the Composio connector (like the radar).
-    if(window.claude && window.claude.use){
-      var CMD = "python3 - <<'P'\n" +
-        "import json,urllib.request\n" +
-        "H={'User-Agent':'waltski.com weather','Accept':'application/geo+json'}\n" +
-        "def j(u): return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=15).read())\n" +
-        "for i,(la,lo) in enumerate(" + JSON.stringify(WX.map(function(c){ return [c.lat, c.lon]; })) + "):\n" +
-        "  try:\n" +
-        "    st=j(j('https://api.weather.gov/points/%s,%s'%(la,lo))['properties']['observationStations'])['features'][0]['id']\n" +
-        "    o=j(st+'/observations/latest')['properties'];t=o['temperature']['value']\n" +
-        "    if t is not None: print('w|%d|%d|%s'%(i,round(t*9/5+32),(o.get('textDescription') or '').replace('|','/')))\n" +
-        "  except Exception: pass\n" +
-        "P";
-      var SV = "wsj-wx-now";
-      try{ var sv = JSON.parse(localStorage.getItem(SV) || "null"); if(sv && Date.now() - sv.at < 3*3600000 && sv.s && sv.s.length === state.length){ state = sv.s; draw(); } }catch(e){}
-      window.claude.use("mcp").then(function(mcp){
-        if(!mcp) return;
-        function load(){
-          if(document.hidden) return;
-          mcp.callTool("Composio", "COMPOSIO_REMOTE_BASH_TOOL", {command: CMD}, {cache:false}).then(function(r){
-            var p = r && r.payload; if(typeof p === "string"){ try{ p = JSON.parse(p); }catch(e){} }
-            var out = (p && p.data && p.data.stdout) || (p && p.stdout) || (typeof p === "string" ? p : ""), n = 0;
-            out.split("\n").forEach(function(L){ var f = L.split("|"); if(f[0] !== "w" || f.length < 4) return; var i = +f[1]; if(state[i]){ state[i] = {t: +f[2], cond: f.slice(3).join("|") || state[i].cond}; n++; } });
-            if(n){ draw(); try{ localStorage.setItem(SV, JSON.stringify({at: Date.now(), s: state})); }catch(e){} }
-          }, function(){});
-        }
-        load(); setInterval(load, 20*60000);
-      }, function(){});
-      return;
-    }
-    var H = {headers:{Accept:'application/geo+json'}};
-    WX.forEach(function(c,i){
-      if(c.lat==null) return;
-      fetch('https://api.weather.gov/points/' + c.lat + ',' + c.lon, H).then(function(r){ return r.json(); })
-        .then(function(p){ return fetch(p.properties.observationStations, H); }).then(function(r){ return r.json(); })
-        .then(function(st){ return fetch(st.features[0].id + '/observations/latest', H); }).then(function(r){ return r.json(); })
-        .then(function(o){
-          var pr = o.properties, tc = pr && pr.temperature && pr.temperature.value;
-          if(tc==null) return;
-          state[i] = {t: Math.round(tc*9/5+32), cond: pr.textDescription || state[i].cond};
-          draw();
-        }).catch(function(){});
-    });
-  })();
+  var wxHome=document.getElementById('wx-home'); if(wxHome) wxHome.innerHTML = WX.filter(function(c){ return c.home; }).map(wxCard).join('');   /* Morgan only (Mark, Jan 1, 2027) */
 
   // ---------------- Ask Claude (sticky chat bar) ----------------
   (function(){
@@ -3930,42 +3845,6 @@ window.SK_PFILL = true;   /* portrait photo fills the header from the top (Mark,
   setInterval(each, 3000); each();
 })();
 </script>
-<script>
-/* Weather strip inside the frost (Mark, Nov 15, 2026, 3:37 p.m.): "extend the frost line to include the other weather ticker just below the
-   current frost line. Make this change to impact all browsers and views both landscape and portrait."
-   In the Show stats view the Mor / Eug / Red / Hon / Lak strip (#wxbar) moves out of the sticky dock into #wxf, a slot at the bottom of
-   the header photo, and the photo and the frosted bar grow by the strip's height so the strip sits inside the frost under the stats.
-   window.SK_WXF_H (the strip's height) is read by the View menu's fit() (header height), the glass stats line (stats stay where they were;
-   the frost reaches the new photo bottom). When the photo band locks on scroll, or in Show card / Full image / Other News, the strip
-   goes back to its place in the dock. Keep as is. */
-(function(){
-  var root = document.documentElement, bar = document.getElementById("wxbar"), he = document.getElementById("wt-head-end");
-  if(!bar || !he) return;
-  var home = bar.parentNode, next = bar.nextSibling, slot = document.createElement("div");
-  slot.id = "wxf"; slot.setAttribute("aria-label", "Current weather"); document.body.appendChild(slot);
-  var H = 0, q = 0;
-  function want(){ var c = root.classList; return c.contains("show-image") && !c.contains("full-image") && !c.contains("view-news") && c.contains("lg-on"); }
-  function setH(h){ h = Math.round(h); if(Math.abs(h - H) < 2) return; H = h; window.SK_WXF_H = h; try{ window.dispatchEvent(new Event("resize")); }catch(e){} }
-  function back(){ if(bar.parentNode !== home){ home.insertBefore(bar, next && next.parentNode === home ? next : null); setTimeout(function(){ try{ window.dispatchEvent(new Event("resize")); }catch(e){} }, 30); } root.classList.remove("wxf-on"); }
-  function run(){
-    q = 0;
-    if(!want()){ back(); setH(0); slot.style.display = "none"; return; }
-    var lock = root.classList.contains("banner-lock");
-    if(lock){ back(); slot.style.display = "none"; return; }   /* keep the photo height steady while scrolled; the strip rides in the sticky dock */
-    if(bar.parentNode !== slot){ slot.appendChild(bar); setTimeout(function(){ try{ window.dispatchEvent(new Event("resize")); }catch(e){} }, 30); }   /* lets the strip re-check whether low/high fit at its new width */
-    root.classList.add("wxf-on"); slot.style.display = "flex";
-    var h = bar.offsetHeight || 34; setH(h + 6);
-    var bn = document.getElementById("wt-banner"), br = (bn || he).getBoundingClientRect(), hb = he.getBoundingClientRect(), sy = window.scrollY || 0;
-    slot.style.left = Math.round(br.left) + "px"; slot.style.width = Math.round(br.width) + "px";
-    slot.style.top = Math.round(hb.bottom + sy - H) + "px"; slot.style.height = H + "px";
-  }
-  function soon(){ if(!q) q = requestAnimationFrame(run); }
-  try{ new MutationObserver(soon).observe(root, {attributes: true, attributeFilter: ["class"]}); }catch(e){}
-  window.addEventListener("resize", soon); window.addEventListener("orientationchange", soon); window.addEventListener("load", soon);
-  try{ new ResizeObserver(soon).observe(he); }catch(e){}
-  setInterval(run, 2000); run();
-})();
-</script>
 <style>
 /* Weather strip inside the frost (Mark, Nov 15, 2026, 3:37 p.m.) — see the script below. */
 #wxf{display:none; position:absolute; z-index:34; pointer-events:auto; align-items:center; justify-content:center;}
@@ -3978,7 +3857,7 @@ window.SK_PFILL = true;   /* portrait photo fills the header from the top (Mark,
 #wxf .wxbar svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));}
 html.wxf-on #wt-dock .wxbar{display:none;}
 /* no fade to the page colour at the photo's bottom edge while the strip sits there (it would wash out the strip) */
-html.wxf-on.show-image #wt-banner::after{background:linear-gradient(to bottom, rgba(5,14,26,.55) 0, rgba(5,14,26,.28) 14%, rgba(5,14,26,0) 32%, rgba(5,14,26,0) 100%)!important;}
+html.lg-on.show-image #wt-banner::after{background:linear-gradient(to bottom, rgba(5,14,26,.55) 0, rgba(5,14,26,.28) 14%, rgba(5,14,26,0) 32%, rgba(5,14,26,0) 100%)!important;}
 /* Cams in the resort weather card (Mark, Nov 15, 2026, 6:00 p.m.): "Tuck the thumbnail image links to the resort cams in the bottom of the
    resort weather card." #rwx (the card) and #rwx-cams (the cam rows right under it) read as one card. */
 #snow .rwx:has(+ .rwx-cams){margin-bottom:0!important; border-bottom:0!important; border-bottom-left-radius:0!important; border-bottom-right-radius:0!important; box-shadow:none!important;}
@@ -4146,20 +4025,6 @@ var STAKE_LOG = {"sb":[["2026-12-31T04:00:00-07:00",0],["2027-01-01T04:00:00-07:
   setInterval(function(){ if(!document.hidden) panel(pick.value); }, 60000);
   (function(){ var gt = document.getElementById("games-top"); if(!gt || !window.MutationObserver) return; var t = null;
     new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ panel(pick.value); }, 300); }).observe(gt, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"]}); })();
-})();
-</script>
-<script>
-/* Weather Elsewhere rolls up by default (Mark, Oct 30, 2026): a row of city chips shows; the button opens the full forecasts. Keep as is. */
-(function(){
-  var sec = document.getElementById("weather-more"), b = document.getElementById("wm-toggle"), pk = document.getElementById("wm-peek");
-  if(!sec || !b) return;
-  function peek(){ if(!pk) return; var out = [];
-    sec.querySelectorAll(".wx-card").forEach(function(c){ var h = c.querySelector("h3"), t = c.querySelector(".wx-now .t"); if(h) out.push("<span>" + h.textContent.split(",")[0] + (t ? " · " + t.textContent : "") + "</span>"); });
-    pk.innerHTML = out.join(""); }
-  function set(o){ sec.classList.toggle("open", o); b.setAttribute("aria-expanded", o ? "true" : "false"); b.textContent = o ? "Hide forecasts" : "Show forecasts"; }
-  b.addEventListener("click", function(e){ e.stopPropagation(); set(!sec.classList.contains("open")); });
-  sec.querySelector(".section-head").addEventListener("click", function(){ set(!sec.classList.contains("open")); });
-  set(false); peek(); setTimeout(peek, 1500);
 })();
 </script>
 <style>
@@ -4900,7 +4765,7 @@ html.clock-night .ski-feed{background:#000; border-color:#111;}
       want = Math.max(40, Math.round(target - top - 16 + (window.SK_WXF_H || 0)));   /* + the weather strip inside the frost (Nov 15, 3:37 p.m.) */
       /* Desktop and sideways phones / iPads in Show stats (Mark, Nov 15, 2026, 3:52 p.m.): the photo, and with it the frost bar holding
          the weather strip, runs down to the bottom edge of the visible screen. The stats keep their size; only the photo gets taller. */
-      if(!phone && (window.SK_WXF_H || root.classList.contains("full-image"))){
+      if(!phone){
         var vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0, (window.visualViewport && window.visualViewport.height) || 0);   /* phones: the full visible height, not the smaller toolbar-out height (Mark, 4:03 p.m.) */
         if(vh) want = Math.max(120, Math.round(vh - top));
       }
@@ -5424,7 +5289,7 @@ html.lg-card #rs-hero .rs-top > .wt-clock{display:none!important;}   /* upright 
     if(!cardMode && document.documentElement.classList.contains("small-stats")){ H = Math.max(H / 3, 34); SX = 1; }   /* Small stats: 1/3 of Big stats (Mark, Nov 18, 2026, 10:12 a.m.) */   /* upright: 25% shorter (1:00 p.m.), then half that; desktop: half (Mark, 1:32 p.m.) — more of the photo shows */
     fit();
     /* numbers closer together (Mark, 8:28 p.m.): the space between items is capped at half a digit height and the group is centered */
-    var gap = Math.min((area - vis) / (items.length + 1), mqP.matches ? 1e9 : H * 1.05),   /* upright: spread evenly across the whole frost (Mark, 9:25 p.m.) */   /* spread out a bit more to fill the frost (Mark, 8:35 p.m.; was H * .5) */ base = Math.round(Math.max(H, Hs - H * (LGAP + LBL) - H * .1)), x = (area - vis - gap * (items.length - 1)) / 2, els = [];
+    var gap = Math.min((area - vis) / (items.length + 1), mqP.matches ? 1e9 : H * 1.05),   /* upright: spread evenly across the whole frost (Mark, 9:25 p.m.) */   /* spread out a bit more to fill the frost (Mark, 8:35 p.m.; was H * .5) */ base = Math.round(Math.max(H, Hs - H * (LGAP + LBL) - H * (!cardMode && root.classList.contains("small-stats") ? .3 : .14))), x = (area - vis - gap * (items.length - 1)) / 2, els = [];
     /* upright: the stats sit centered in the frost bar (Mark, 2:27 p.m.) — frost top stays put, the digits and labels move down */
     var fpad = Math.round(H * (!cardMode && root.classList.contains("small-stats") ? .36 : .14)), ftop = base - H - fpad, fbot = Hs + 8 + (window.SK_WXF_H || 0);   /* frost reaches down over the weather strip (Nov 15, 3:37 p.m.) */
     if(mqP.matches && bn){ fbot = Math.max(fbot, bn.getBoundingClientRect().bottom - top0); var dk = document.getElementById("wt-dock"); if(dk && dk.offsetHeight){ fbot = Math.min(fbot, dk.getBoundingClientRect().top - top0); } }   /* upright: down to the base of the picture (1:23 p.m.), the weather strip below stays on top (1:32 p.m.) */
@@ -6191,7 +6056,7 @@ html{scroll-behavior:smooth;} #radar,#sk-comp,#olk,#rwx-cams,#weather,#sbmap{scr
 @media (max-width:640px){ #snow .cams{gap:10px; grid-auto-columns:minmax(46%,1fr);} #snow .cam .ph{font-size:11px;} #snow .cam .ph::after{content:none;} }
 #wt-banner .bl,#wt-banner img.wt-live{transform:translateZ(0); backface-visibility:hidden;}
 html.full-image #wt-banner::after{background:linear-gradient(to bottom, rgba(5,14,26,.5) 0, rgba(5,14,26,.2) 14%, rgba(5,14,26,0) 30%)!important;}   /* Full screen: clean to the edge */
-html.wxf-on .wt-dv-cap, html.wxf-on .wt-vid-cap, html.wxf-on .wt-banner-cap, html.banner-lock .sk-arw{display:none!important;}
+html.lg-on .wt-dv-cap, html.lg-on .wt-vid-cap, html.lg-on .wt-banner-cap, html.banner-lock .sk-arw{display:none!important;}
 @media (max-width:560px){ .wt-nav a.wt-home-link{display:none;} .wt-nav{flex-wrap:nowrap!important; justify-content:space-between!important;} .wt-nav a{padding:4px 6px!important;} }
 html.cam-hi .nav-cams{display:none;}
 @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} #snow .cam .frame img,#ec-img{transition:none;} }

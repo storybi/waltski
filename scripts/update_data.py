@@ -343,10 +343,6 @@ def do_spacex(s, now_mt):
 # ------------------------------------------------------------------------------------------- weather
 WX_DEF = [
     dict(city="Morgan, Utah", home=True, abbr="Mor", where="Morgan County · Wasatch Back", lat=41.0361, lon=-111.6769),
-    dict(city="Eugene, Oregon", abbr="Eug", where="Willamette Valley", lat=44.0521, lon=-123.0868),
-    dict(city="Redmond, Washington", abbr="Red", where="King County · Eastside", lat=47.674, lon=-122.121),
-    dict(city="Honolulu, Hawaii", abbr="Hon", where="Oʻahu · Honolulu metro", lat=21.3069, lon=-157.8583),
-    dict(city="Lakeland, Florida", abbr="Lak", where="Polk County · Central Florida", lat=28.0395, lon=-81.9498),
 ]
 NWS = {"User-Agent": "waltski.com weather (github.com/storybi/waltski)", "Accept": "application/geo+json"}
 
