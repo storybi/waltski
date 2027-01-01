@@ -2757,15 +2757,16 @@ window.PTYPE = (function(){
 (function(){
   var b = document.getElementById("wt-banner"), root = document.documentElement;
   if(!b) return;
-  var raf = 0;
+  var raf = 0, mqDesk = window.matchMedia("(min-width:1001px) and (hover:hover) and (pointer:fine)");
   function upd(){
     raf = 0;
-    var H = parseFloat(b.style.height) || b.offsetHeight || 0, L = Math.round(H / 3);
+    var H = parseFloat(b.style.height) || b.offsetHeight || 0, S = Math.round(H / (mqDesk.matches ? 6 : 3)), L = Math.round((H - S) / 2);
+    /* S = height of the pinned band, L = rows hidden above it. Desktop (Mark, Jan 1, 2027): the band is half as tall, H/6 instead of H/3. */
     /* Center third (Mark, Oct 26, 2026): lock once the top third has scrolled away; the lower third then slides away under the
        page as you keep scrolling (clip grows with the scroll), so the band settles on rows H/3..2H/3 of the picture with no jump. */
     var y = window.scrollY, lock = H > 0 && root.classList.contains("has-banner") && y > L;
     root.classList.toggle("banner-lock", lock);
-    if(lock){ var c = Math.min(H - 2 * L, y - L); b.style.top = (-L) + "px"; b.style.clipPath = "inset(0 0 " + c + "px 0)"; root.style.setProperty("--lock-h", L + "px"); }
+    if(lock){ var c = Math.min(H - L - S, y - L); b.style.top = (-L) + "px"; b.style.clipPath = "inset(0 0 " + c + "px 0)"; root.style.setProperty("--lock-h", S + "px"); }
     else { b.style.top = ""; b.style.clipPath = ""; root.style.setProperty("--lock-h", "0px"); }
   }
   function q(){ if(!raf) raf = requestAnimationFrame(upd); }
