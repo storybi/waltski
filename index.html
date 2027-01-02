@@ -4789,7 +4789,7 @@ html.clock-night .ski-feed{background:#000; border-color:#111;}
   var NAMES = {stats: "Stats", small: "Stats", card: "Show card", full: "Full screen"}, mode = "card";
   var mqL = window.matchMedia("(orientation:landscape)"), pick = null;
   function views(){ return mqL.matches ? ["small", "full"] : ["small", "card", "full"]; }
-  function eff(v){ return views().indexOf(v) >= 0 ? v : "small"; }
+  function eff(v){ return views().indexOf(v) >= 0 ? v : mqL.matches ? "small" : "card"; }   /* default: Show card upright, Stats in landscape (Mark, Jan 2, 2027, 6:50 a.m.) */
   function set(on, m){
     mode = m || (on ? "stats" : "card"); on = mode !== "card";
     var was = root.classList.contains("small-stats");
@@ -4815,7 +4815,7 @@ html.clock-night .ski-feed{background:#000; border-color:#111;}
   window.addEventListener("scroll", function(){ if(mv.classList.contains("on")) placeM(); }, {passive: true});
   window.addEventListener("resize", function(e){ if(busy || !root.classList.contains("show-image")) return; later(); });
   window.addEventListener("orientationchange", function(){ later(); setTimeout(later, 400); });
-  /* Start view: Stats (the small stats view) on every screen (Mark, Jan 2, 2027). A menu pick holds in that tab (sessionStorage), so the hourly reload keeps it. */
+  /* Start view: Show card upright, Stats in landscape, where Show card isn't offered (Mark, Jan 2, 2027). A menu pick holds in that tab (sessionStorage), so the hourly reload keeps it. */
   try{ pick = sessionStorage.getItem("skiinut-view"); localStorage.removeItem("skiinut-view"); localStorage.removeItem("skiinut-show-image"); }catch(e){}
   var v0 = eff(pick); set(v0 !== "card", v0); setTimeout(fit, 800); setTimeout(fit, 2500);
   function turned(){ closeM(); var v = eff(pick); if(v !== mode) set(v !== "card", v); }
