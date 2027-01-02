@@ -4784,11 +4784,12 @@ html.clock-night .ski-feed{background:#000; border-color:#111;}
      (old "skiinut-show-image" = "1" counts as stats). */
   /* Big stats / Small stats (Mark, Nov 18, 2026, 10:12 a.m.): "stats" is now Big stats; "small" is the same view with the frost bar, its
      numbers and the big night hour at 1/3 the size (html.show-image.small-stats). */
-  var NAMES = {stats: "Big stats", small: "Small stats", card: "Show card", full: "Full screen"}, mode = "card";
-  /* Landscape (sideways phones, iPads, computers) offers only Small stats and Full screen (Mark, Jan 1, 2027); upright keeps all four. */
+  /* One Stats view (Mark, Jan 2, 2027): Big stats is gone; the small stats view is now just "Stats" and is the default everywhere.
+     Landscape offers Stats and Full screen; upright offers Stats, Show card and Full screen. An old "stats" pick falls back to Stats. */
+  var NAMES = {stats: "Stats", small: "Stats", card: "Show card", full: "Full screen"}, mode = "card";
   var mqL = window.matchMedia("(orientation:landscape)"), pick = null;
-  function views(){ return mqL.matches ? ["small", "full"] : ["stats", "small", "card", "full"]; }
-  function eff(v){ return views().indexOf(v) >= 0 ? v : mqL.matches ? "small" : "stats"; }
+  function views(){ return mqL.matches ? ["small", "full"] : ["small", "card", "full"]; }
+  function eff(v){ return views().indexOf(v) >= 0 ? v : "small"; }
   function set(on, m){
     mode = m || (on ? "stats" : "card"); on = mode !== "card";
     var was = root.classList.contains("small-stats");
@@ -4800,7 +4801,7 @@ html.clock-night .ski-feed{background:#000; border-color:#111;}
     fit();
   }
   var mv = document.createElement("div"); mv.id = "sk-view"; mv.setAttribute("role", "menu");
-  mv.innerHTML = ["stats", "small", "card", "full"].map(function(k){ return '<button type="button" role="menuitemradio" data-v="' + k + '"><span class="ck"></span>' + NAMES[k] + '</button>'; }).join("");
+  mv.innerHTML = ["small", "card", "full"].map(function(k){ return '<button type="button" role="menuitemradio" data-v="' + k + '"><span class="ck"></span>' + NAMES[k] + '</button>'; }).join("");
   document.body.appendChild(mv);
   function placeM(){ var r = b.getBoundingClientRect(), w = mv.offsetWidth || 184; mv.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, r.left)) + "px"; mv.style.top = Math.round(r.bottom + 6) + "px"; }
   function openM(){ var vs = views(); [].forEach.call(mv.querySelectorAll("button"), function(x){ x.style.display = vs.indexOf(x.getAttribute("data-v")) >= 0 ? "" : "none"; }); [].forEach.call(mv.querySelectorAll("button"), function(x){ var c = x.getAttribute("data-v") === mode; x.querySelector(".ck").textContent = c ? "\u2713" : ""; x.setAttribute("aria-checked", c ? "true" : "false"); });
@@ -4814,7 +4815,7 @@ html.clock-night .ski-feed{background:#000; border-color:#111;}
   window.addEventListener("scroll", function(){ if(mv.classList.contains("on")) placeM(); }, {passive: true});
   window.addEventListener("resize", function(e){ if(busy || !root.classList.contains("show-image")) return; later(); });
   window.addEventListener("orientationchange", function(){ later(); setTimeout(later, 400); });
-  /* Start view: Small stats in landscape, Big stats upright. A menu pick holds in that tab (sessionStorage), so the hourly reload keeps it. */
+  /* Start view: Stats (the small stats view) on every screen (Mark, Jan 2, 2027). A menu pick holds in that tab (sessionStorage), so the hourly reload keeps it. */
   try{ pick = sessionStorage.getItem("skiinut-view"); localStorage.removeItem("skiinut-view"); localStorage.removeItem("skiinut-show-image"); }catch(e){}
   var v0 = eff(pick); set(v0 !== "card", v0); setTimeout(fit, 800); setTimeout(fit, 2500);
   function turned(){ closeM(); var v = eff(pick); if(v !== mode) set(v !== "card", v); }
